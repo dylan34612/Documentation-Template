@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="[[DOMAIN_BLURB]]">
+  <meta name="domain" content="[[DOMAIN_SLUG]]">
+  <meta name="category" content="domain-home">
+  <meta name="maturity" content="in-development">
+  <title>[[DOMAIN_NAME]] — [[PLATFORM_NAME]]</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="platform-nav" aria-label="Platform">
+    <div class="nav-content">
+      <a class="nav-brand" href="../index.html">
+        <span class="nav-brand-mark">[[PLATFORM_SHORT]]</span>
+        <span class="nav-brand-product">[[PLATFORM_NAME]]</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li class="dropdown">
+          <button type="button" class="dropbtn">Domains</button>
+          <div class="dropdown-menu" role="menu">
+            <div class="submenu-header">[[DOMAIN_NAME]]</div>
+            <a href="index.html">Domain overview</a>
+            <a href="details/discovery.html">Discovery &amp; requirements</a>
+            <a href="architecture/index.html">Architecture</a>
+            <a href="data-models/index.html">Data models</a>
+            <a href="implementation/index.html">Implementation</a>
+            <a href="implementation/reports/latest.html">Latest status</a>
+            <a href="../domain-directory.html">All domains (directory)</a>
+          </div>
+        </li>
+        <li><a href="../governance.html">Governance</a></li>
+        <li><a href="../ingestion-strategies.html">Ingestion</a></li>
+        <li><a href="../deployment-lifecycle.html">Lifecycle</a></li>
+        <li><a href="../entities.html">Entities</a></li>
+        <li><a href="../status.html">Status</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container">
+    <header>
+      <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../domain-directory.html">Domains</a> / [[DOMAIN_NAME]]</div>
+      <h1>[[DOMAIN_NAME]] <span class="maturity in-development">in development</span></h1>
+      <p>[[DOMAIN_BLURB]]</p>
+    </header>
+
+    <div class="content">
+      <div class="info-box">
+        <p>Domain home: section cards only. Deep content lives under each section hub.</p>
+      </div>
+
+      <div class="success-box">
+        <p><strong>Current status:</strong> Replace with the domain’s one-sentence reality check.</p>
+      </div>
+
+      <h2>Domain sections</h2>
+      <div class="card-grid">
+        <a class="card" href="details/discovery.html">
+          <h3>Discovery &amp; requirements</h3>
+          <p>Stakeholders, scope, sources, consumers, risks</p>
+        </a>
+        <a class="card" href="architecture/index.html">
+          <h3>Architecture</h3>
+          <p>Context diagrams, flows, design decisions</p>
+        </a>
+        <a class="card" href="data-models/index.html">
+          <h3>Data models</h3>
+          <p>Glossary, contracts, key tables</p>
+        </a>
+        <a class="card" href="implementation/index.html">
+          <h3>Implementation</h3>
+          <p>Plans, checklists, timelines</p>
+        </a>
+        <a class="card" href="implementation/reports/latest.html">
+          <h3>Latest status</h3>
+          <p>Most recent dated report</p>
+        </a>
+        <a class="card" href="implementation/reports/index.html">
+          <h3>Status reports</h3>
+          <p>History of dated reports</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>[[ORG_LONG]]</strong></p>
+    <p>[[DOMAIN_NAME]] | [[PLATFORM_NAME]]</p>
+  </footer>
+</body>
+</html>

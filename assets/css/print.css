@@ -1,0 +1,273 @@
+/* ==========================================================================
+   Print / Save as PDF — site-wide
+   Loaded via navigation.js (same pattern as page-header.css)
+   ========================================================================== */
+
+/* Screen: floating Save as PDF control
+   ========================================================================== */
+
+.print-fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 998;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 0.95rem;
+    border: 1px solid rgba(26, 39, 71, 0.2);
+    border-radius: 8px;
+    background: #1A2747;
+    color: #fff;
+    font: 600 0.85rem/1 "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(26, 39, 71, 0.12);
+}
+
+/* Keep scroll-to-top above the Save as PDF control when both are present */
+body:has(.print-fab) .scroll-to-top {
+    bottom: 88px;
+}
+
+.print-fab:hover {
+    background: #005487;
+}
+
+.print-fab:focus-visible {
+    outline: 2px solid #005487;
+    outline-offset: 3px;
+}
+
+.print-fab-icon {
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    flex: 0 0 auto;
+}
+
+.print-fab-icon path {
+    fill: currentColor;
+}
+
+.no-print {
+    /* class marker; hidden in @media print below */
+}
+
+.print-page-title {
+    display: none;
+}
+
+/* Print / PDF layout
+   ========================================================================== */
+
+@page {
+    size: letter;
+    margin: 0.65in 0.7in 0.7in 0.7in;
+}
+
+@media print {
+    html {
+        scroll-padding-top: 0 !important;
+    }
+
+    body,
+    body.platform-nav-active {
+        padding-top: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        color: #1a202c !important;
+        font-size: 11pt;
+        line-height: 1.45;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Chrome to omit: platform nav, panels, floating UI, page header banner */
+    nav,
+    .panel-overlay,
+    .links-panel,
+    .link-icon,
+    .spinning-logo-wrapper,
+    .nav-actions,
+    .scroll-to-top,
+    .back-to-top-fab,
+    .print-fab,
+    .no-print,
+    body > header,
+    .container > header,
+    header {
+        display: none !important;
+    }
+
+    /* Clean document title (from page h1 / document title via JS) */
+    .print-page-title {
+        display: block !important;
+        margin: 0 0 0.85rem 0;
+        padding: 0 0 0.45rem 0;
+        border-bottom: 1.5pt solid #2c3e50;
+        color: #1a202c !important;
+        font-size: 18pt;
+        font-weight: 600;
+        line-height: 1.25;
+        page-break-after: avoid;
+        break-after: avoid-page;
+    }
+
+    .print-page-title .print-page-subtitle {
+        display: block;
+        margin-top: 0.25rem;
+        color: #4a5568 !important;
+        font-size: 10.5pt;
+        font-weight: 400;
+    }
+
+    .container,
+    .content,
+    main {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    /* Prefer content; drop site chrome footer from PDF */
+    footer {
+        display: none !important;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: #1a202c !important;
+        page-break-after: avoid;
+        break-after: avoid-page;
+    }
+
+    h2 {
+        font-size: 14pt;
+        margin-top: 1.1rem;
+        margin-bottom: 0.45rem;
+        border-bottom: 1pt solid #cbd5e0;
+        padding-bottom: 0.2rem;
+    }
+
+    h3 {
+        font-size: 12pt;
+        margin-top: 0.85rem;
+        margin-bottom: 0.35rem;
+    }
+
+    p, li {
+        orphans: 3;
+        widows: 3;
+    }
+
+    a {
+        color: #1a202c !important;
+        text-decoration: none !important;
+    }
+
+    /* Keep internal doc links quiet; no long URL trails */
+    a[href]::after {
+        content: none !important;
+    }
+
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto;
+        font-size: 9.5pt;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    th, td {
+        border: 0.5pt solid #a0aec0 !important;
+        padding: 0.28rem 0.4rem !important;
+        background: #fff !important;
+        color: #1a202c !important;
+    }
+
+    th {
+        background: #edf2f7 !important;
+        font-weight: 700;
+    }
+
+    pre, code {
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 8.5pt;
+    }
+
+    pre {
+        white-space: pre-wrap !important;
+        word-break: break-word;
+        border: 0.5pt solid #cbd5e0;
+        background: #f7fafc !important;
+        color: #1a202c !important;
+        padding: 0.55rem 0.7rem !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .info-box,
+    .warning-box,
+    .success-box,
+    .toc,
+    .diagram-section,
+    .plain-callout {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    .info-box {
+        background: #ebf8ff !important;
+        border-left: 3pt solid #3182ce !important;
+    }
+
+    .warning-box {
+        background: #fffbeb !important;
+        border-left: 3pt solid #d69e2e !important;
+    }
+
+    .success-box {
+        background: #f0fff4 !important;
+        border-left: 3pt solid #38a169 !important;
+    }
+
+    .mermaid,
+    svg {
+        max-width: 100% !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    img {
+        max-width: 100% !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    details > summary {
+        font-weight: 600;
+    }
+
+    /* Collapsed <details> are opened via navigation.js beforeprint */
+    details:not([open]) > *:not(summary) {
+        display: block !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}

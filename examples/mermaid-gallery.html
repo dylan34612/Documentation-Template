@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="category" content="examples">
+  <title>Mermaid gallery — Enterprise Data Architecture</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/print.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="../assets/js/site.js" defer></script>
+<link rel="stylesheet" href="../assets/css/search.css">
+<script src="../assets/js/search.js" defer></script>
+</head>
+<body>
+<!-- PLATFORM_NAV_START -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="platform-nav" aria-label="Platform">
+  <div class="nav-content">
+    <a class="nav-brand" href="../index.html">
+      <span class="nav-brand-mark">EDA</span>
+      <span class="nav-brand-product">Enterprise Data Architecture</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+      <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+    </button>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li class="dropdown">
+        <button type="button" class="dropbtn">Domains</button>
+        <div class="dropdown-menu" role="menu">
+          <a href="../example-domain/index.html">Example Domain</a>
+          <a href="../domain-directory.html">All domains (directory)</a>
+        </div>
+      </li>
+      <li><a href="../governance.html">Governance</a></li>
+      <li><a href="../ingestion-strategies.html">Ingestion</a></li>
+      <li><a href="../deployment-lifecycle.html">Lifecycle</a></li>
+      <li><a href="../entities.html">Entities</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="../sitemap.html">Sitemap</a></li>
+      <li><a href="../examples/mermaid-gallery.html">Examples</a></li>
+    </ul>
+  </div>
+  <div class="nav-actions">
+    <button type="button" class="search-icon link-icon" onclick="openSiteSearch()" title="Search (Ctrl/⌘ K)" aria-label="Open site search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+  </div>
+</nav>
+<!-- PLATFORM_NAV_END -->
+<main id="main-content" class="container">
+    <header>
+      <div class="breadcrumb"><a href="../index.html">Home</a> / <a href="README.md">Examples</a> / Mermaid</div>
+      <h1>Mermaid gallery</h1>
+      <p>Canonical diagram types for architecture notebooks. Copy from <a href="mermaid-snippets.md">mermaid-snippets.md</a>.</p>
+    </header>
+
+    <div class="content">
+      <div class="info-box">
+        <p>Prefer <strong>flowchart</strong> for context/pipelines, <strong>sequenceDiagram</strong> for runtime paths, <strong>classDiagram</strong> for component responsibilities, <strong>erDiagram</strong> for data relationships, <strong>stateDiagram</strong> for lifecycles. Keep node ids stable (no spaces).</p>
+      </div>
+
+      <div class="toc-section">
+        <h3>On this page</h3>
+        <div class="card-grid">
+          <a class="card" href="#flowchart-lr"><h3>Flowchart LR</h3><p>Platform context</p></a>
+          <a class="card" href="#flowchart-td"><h3>Flowchart TD</h3><p>Decisions / pipelines</p></a>
+          <a class="card" href="#sequence"><h3>Sequence</h3><p>Operational path</p></a>
+          <a class="card" href="#class"><h3>Class</h3><p>Components</p></a>
+          <a class="card" href="#er"><h3>ER</h3><p>Entities</p></a>
+          <a class="card" href="#state"><h3>State</h3><p>Lifecycle</p></a>
+          <a class="card" href="#gantt"><h3>Gantt</h3><p>Program timeline</p></a>
+          <a class="card" href="#legend"><h3>Color legend</h3><p>Node styling</p></a>
+        </div>
+      </div>
+
+      <section class="diagram-section" id="flowchart-lr">
+        <h2>Flowchart LR — platform context</h2>
+        <div class="mermaid">
+flowchart LR
+  Sources[Source systems] --> Ingest[Ingestion]
+  Ingest --> Raw[Raw / landing]
+  Raw --> Curated[Curated domain]
+  Curated --> Consumers[Apps / BI / APIs]
+  Curated --> Gov[Governance]
+        </div>
+        <p class="diagram-caption">Use on platform home and domain architecture hubs.</p>
+      </section>
+
+      <section class="diagram-section" id="flowchart-td">
+        <h2>Flowchart TD — ingestion decision</h2>
+        <div class="mermaid">
+flowchart TD
+  A[Source] --> B{Change volume?}
+  B -->|Low| C[Snapshot]
+  B -->|Medium| D[Watermark incremental]
+  B -->|High + history| E[CDC]
+  C --> F[Validate contract]
+  D --> F
+  E --> F
+  F --> G[Land in raw]
+  F -->|Fail| H[Alert + hold]
+        </div>
+      </section>
+
+      <section class="diagram-section" id="flowchart-pipeline">
+        <h2>Flowchart TB — layered pipeline</h2>
+        <div class="mermaid">
+flowchart TB
+  subgraph Landing
+    L1[Files / CDC / API]
+  end
+  subgraph Raw
+    R1[1:1 raw tables]
+  end
+  subgraph Curated
+    C1[Domain model]
+    C2[Quality gates]
+  end
+  subgraph Serving
+    S1[Consumer views]
+  end
+  L1 --> R1 --> C1 --> C2 --> S1
+        </div>
+      </section>
+
+      <section class="diagram-section" id="sequence">
+        <h2>Sequence — one contract / table publish</h2>
+        <div class="mermaid">
+sequenceDiagram
+  autonumber
+  participant Sched as Scheduler
+  participant Reg as ContractRegistry
+  participant Src as SourceAdapter
+  participant Raw
+  participant Curated
+  participant UC as Catalog
+  participant Cons as Consumer
+
+  Sched->>Reg: LoadEnabledContracts()
+  loop For each contract
+    Reg->>Src: GetSourceSpec(contract)
+    Src->>Raw: WriteRaw(contract)
+    Raw->>Curated: TransformAndPublish(contract)
+    Curated->>UC: EnforcePermissions()
+  end
+  Cons->>Curated: Query domain tables
+  alt Validation fail
+    Curated-->>Sched: Alert + skip promote
+  end
+        </div>
+        <p class="diagram-caption">Always include a failure <code>alt</code> when operators need it.</p>
+      </section>
+
+      <section class="diagram-section" id="class">
+        <h2>Class — component responsibilities</h2>
+        <div class="mermaid">
+classDiagram
+  class ContractRegistry {
+    +LoadEnabledContracts()
+    +GetSourceSpec(contract)
+  }
+  class CheckpointStore {
+    +Get(contract)
+    +Commit(contract, cp)
+  }
+  class SourceAdapter {
+    +ReadSnapshot(spec)
+    +ReadChanges(spec, cp)
+  }
+  class Publisher {
+    +PublishCurated(rows)
+  }
+  class ValidationGates {
+    +SchemaDrift()
+    +FreshnessLag()
+    +KeyUniqueness()
+  }
+  ContractRegistry --> SourceAdapter : per-table spec
+  ContractRegistry --> CheckpointStore
+  SourceAdapter --> Publisher
+  Publisher --> ValidationGates
+        </div>
+      </section>
+
+      <section class="diagram-section" id="er">
+        <h2>ER — domain relationships</h2>
+        <div class="mermaid">
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ ORDER_LINE : contains
+  PRODUCT ||--o{ ORDER_LINE : "referenced by"
+  CUSTOMER {
+    string customer_id PK
+    string name
+  }
+  ORDER {
+    string order_id PK
+    string customer_id FK
+    date order_date
+  }
+  ORDER_LINE {
+    string order_id FK
+    string product_id FK
+    int qty
+  }
+  PRODUCT {
+    string product_id PK
+    string sku
+  }
+        </div>
+      </section>
+
+      <section class="diagram-section" id="state">
+        <h2>State — deployment / contract lifecycle</h2>
+        <div class="mermaid">
+stateDiagram-v2
+  [*] --> Proposed
+  Proposed --> Accepted: ADR signed
+  Accepted --> Bootstrapped: env ready
+  Bootstrapped --> Validating: deploy
+  Validating --> Live: gates pass
+  Validating --> Bootstrapped: rollback
+  Live --> Evolving: schema change
+  Evolving --> Validating
+  Live --> Retired: decommission
+  Retired --> [*]
+        </div>
+      </section>
+
+      <section class="diagram-section" id="gantt">
+        <h2>Gantt — program timeline (optional)</h2>
+        <div class="mermaid">
+gantt
+  title Domain delivery (example)
+  dateFormat  YYYY-MM-DD
+  section Discovery
+  Stakeholder map       :done,    d1, 2026-01-06, 14d
+  Source access         :active,  d2, 2026-01-20, 21d
+  section Build
+  Landing path          :         b1, after d2, 28d
+  Curated model         :         b2, after b1, 21d
+  section Hardening
+  Contract tests        :         h1, after b2, 14d
+  Consumer pilot        :         h2, after h1, 21d
+        </div>
+        <p class="diagram-caption">For narrative timelines with status colors, prefer the HTML timeline pattern on <a href="ui-patterns.html#timeline">UI patterns</a>.</p>
+      </section>
+
+      <section class="diagram-section" id="legend">
+        <h2>Color legend (flowchart styles)</h2>
+        <div class="legend">
+          <span class="legend-item process"><i></i> Process</span>
+          <span class="legend-item success"><i></i> Success / sink</span>
+          <span class="legend-item decision"><i></i> Decision</span>
+          <span class="legend-item external"><i></i> External</span>
+          <span class="legend-item error"><i></i> Error / hold</span>
+        </div>
+        <div class="mermaid">
+flowchart LR
+  P[Transform]:::process --> D{OK?}:::decision
+  D -->|yes| S[Publish]:::success
+  D -->|no| E[Quarantine]:::error
+  X[Partner API]:::external --> P
+  classDef process fill:#e2e8f0,stroke:#4a5568,color:#1a202c
+  classDef success fill:#c6f6d5,stroke:#276749,color:#22543d
+  classDef decision fill:#fefcbf,stroke:#975a16,color:#744210
+  classDef external fill:#bee3f8,stroke:#2b6cb0,color:#2a4365
+  classDef error fill:#fed7d7,stroke:#c53030,color:#742a2a
+        </div>
+      </section>
+
+      <p><a class="back-to-top" href="#main-content">Back to top</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>Your Org — Enterprise Data & Analytics</strong></p>
+    <p>Enterprise Data Architecture | examples</p>
+  </footer>
+</body>
+</html>

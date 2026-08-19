@@ -1,0 +1,5 @@
+# Dev-only deps for tools/build_search_index.py (not used by Databricks Apps).
+beautifulsoup4>=4.12
+lxml>=5.0
+sentence-transformers>=3.0
+numpy>=1.26

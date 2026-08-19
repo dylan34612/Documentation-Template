@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="category" content="platform">
+  <meta name="scope" content="global">
+  <title>Enterprise Data Architecture — Home</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="assets/js/site.js" defer></script>
+<link rel="stylesheet" href="assets/css/search.css">
+<link rel="stylesheet" href="assets/css/print.css">
+<script src="assets/js/search.js" defer></script>
+</head>
+<body>
+<!-- PLATFORM_NAV_START -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="platform-nav" aria-label="Platform">
+  <div class="nav-content">
+    <a class="nav-brand" href="index.html">
+      <span class="nav-brand-mark">EDA</span>
+      <span class="nav-brand-product">Enterprise Data Architecture</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+      <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+    </button>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="dropdown">
+        <button type="button" class="dropbtn">Domains</button>
+        <div class="dropdown-menu" role="menu">
+          <a href="example-domain/index.html">Example Domain</a>
+          <a href="domain-directory.html">All domains (directory)</a>
+        </div>
+      </li>
+      <li><a href="governance.html">Governance</a></li>
+      <li><a href="ingestion-strategies.html">Ingestion</a></li>
+      <li><a href="deployment-lifecycle.html">Lifecycle</a></li>
+      <li><a href="entities.html">Entities</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sitemap.html">Sitemap</a></li>
+      <li><a href="examples/mermaid-gallery.html">Examples</a></li>
+    </ul>
+  </div>
+  <div class="nav-actions">
+    <button type="button" class="search-icon link-icon" onclick="openSiteSearch()" title="Search (Ctrl/⌘ K)" aria-label="Open site search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+  </div>
+</nav>
+<!-- PLATFORM_NAV_END -->
+<main id="main-content" class="container">
+    <header>
+      <div class="breadcrumb">Home</div>
+      <h1>Enterprise Data Architecture</h1>
+      <p>Personal / team architecture notebook for Your Org — platform context, domains, and operating playbooks.</p>
+    </header>
+
+    <div class="content">
+      <div class="info-box">
+        <p><strong>How to use:</strong> Start with domain discovery, keep platform hubs honest, and write dated status reports. Replace this blurb with your platform mission.</p>
+      </div>
+
+      <h2>Platform map</h2>
+      <div class="mermaid">
+flowchart LR
+  Sources[Source systems] --> Ingest[Ingestion patterns]
+  Ingest --> Platform[Platform services]
+  Platform --> Domains[Domain products]
+  Domains --> Consumers[Apps / analytics / APIs]
+  Platform --> Gov[Governance]
+      </div>
+
+      <h2>Start here</h2>
+      <div class="card-grid">
+        <a class="card" href="domain-directory.html">
+          <h3>Domain directory</h3>
+          <p>Active and planned domains</p>
+        </a>
+        <a class="card" href="governance.html">
+          <h3>Governance</h3>
+          <p>Ownership, access, quality bars</p>
+        </a>
+        <a class="card" href="ingestion-strategies.html">
+          <h3>Ingestion</h3>
+          <p>Snapshot, CDC, API, file patterns</p>
+        </a>
+        <a class="card" href="deployment-lifecycle.html">
+          <h3>Lifecycle</h3>
+          <p>Bootstrap → validate → steady state</p>
+        </a>
+        <a class="card" href="entities.html">
+          <h3>Entities</h3>
+          <p>Shared business objects</p>
+        </a>
+        <a class="card" href="status.html">
+          <h3>Status</h3>
+          <p>What’s live, blocked, next</p>
+        </a>
+      </div>
+
+      <h2>Primary domain</h2>
+      <div class="card-grid">
+        <a class="card" href="example-domain/index.html">
+          <h3>Example Domain</h3>
+          <p>Replace with the first domain you will document</p>
+        </a>
+      </div>
+
+      <h2>Owner</h2>
+      <p>Maintained by Your Name for Your Org — Enterprise Data & Analytics.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>Your Org — Enterprise Data & Analytics</strong></p>
+    <p>Enterprise Data Architecture | 2026</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="category" content="platform">
+  <title>Deployment lifecycle — Enterprise Data Architecture</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="assets/js/site.js" defer></script>
+<link rel="stylesheet" href="assets/css/search.css">
+<link rel="stylesheet" href="assets/css/print.css">
+<script src="assets/js/search.js" defer></script>
+</head>
+<body>
+<!-- PLATFORM_NAV_START -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="platform-nav" aria-label="Platform">
+  <div class="nav-content">
+    <a class="nav-brand" href="index.html">
+      <span class="nav-brand-mark">EDA</span>
+      <span class="nav-brand-product">Enterprise Data Architecture</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+      <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+    </button>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="dropdown">
+        <button type="button" class="dropbtn">Domains</button>
+        <div class="dropdown-menu" role="menu">
+          <a href="example-domain/index.html">Example Domain</a>
+          <a href="domain-directory.html">All domains (directory)</a>
+        </div>
+      </li>
+      <li><a href="governance.html">Governance</a></li>
+      <li><a href="ingestion-strategies.html">Ingestion</a></li>
+      <li><a href="deployment-lifecycle.html">Lifecycle</a></li>
+      <li><a href="entities.html">Entities</a></li>
+      <li><a href="status.html">Status</a></li>
+      <li><a href="sitemap.html">Sitemap</a></li>
+      <li><a href="examples/mermaid-gallery.html">Examples</a></li>
+    </ul>
+  </div>
+  <div class="nav-actions">
+    <button type="button" class="search-icon link-icon" onclick="openSiteSearch()" title="Search (Ctrl/⌘ K)" aria-label="Open site search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+  </div>
+</nav>
+<!-- PLATFORM_NAV_END -->
+<main id="main-content" class="container">
+    <header>
+      <div class="breadcrumb"><a href="index.html">Home</a> / Lifecycle</div>
+      <h1>Deployment lifecycle</h1>
+      <p>Bootstrap → deploy → validate → go live → steady-state CI/CD for Enterprise Data Architecture.</p>
+    </header>
+
+    <div class="content">
+      <div class="mermaid">
+flowchart LR
+  B[Bootstrap] --> D[Deploy]
+  D --> V[Validate]
+  V --> G[Go live]
+  G --> S[Steady state]
+  S --> D
+      </div>
+
+      <h2>Stages</h2>
+      <table>
+        <thead><tr><th>Stage</th><th>Exit criteria</th><th>Artifacts</th></tr></thead>
+        <tbody>
+          <tr><td>Bootstrap</td><td>Env, identities, secrets, base folders exist</td><td></td></tr>
+          <tr><td>Deploy</td><td>Jobs/pipelines/tables applied to target env</td><td></td></tr>
+          <tr><td>Validate</td><td>Contract tests + sample reconciliation pass</td><td></td></tr>
+          <tr><td>Go live</td><td>Consumers pointed; monitoring on</td><td></td></tr>
+          <tr><td>Steady state</td><td>CI/CD + on-call + drift handling</td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Environments</h2>
+      <div class="placeholder">Dev / test / stage / prod naming, promotion rules, and who can deploy where.</div>
+
+      <h2>Rollback</h2>
+      <div class="placeholder">How you reverse a bad schema or job change without corrupting consumers.</div>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>Your Org — Enterprise Data & Analytics</strong></p>
+    <p>Enterprise Data Architecture | 2026</p>
+  </footer>
+</body>
+</html>

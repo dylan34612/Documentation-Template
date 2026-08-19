@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="category" content="examples">
+  <title>UI patterns — Enterprise Data Architecture</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/search.css">
+  <link rel="stylesheet" href="../assets/css/print.css">
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/search.js" defer></script>
+</head>
+<body>
+<!-- PLATFORM_NAV_START -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="platform-nav" aria-label="Platform">
+  <div class="nav-content">
+    <a class="nav-brand" href="../index.html">
+      <span class="nav-brand-mark">EDA</span>
+      <span class="nav-brand-product">Enterprise Data Architecture</span>
+    </a>
+    <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+      <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+    </button>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li class="dropdown">
+        <button type="button" class="dropbtn">Domains</button>
+        <div class="dropdown-menu" role="menu">
+          <a href="../example-domain/index.html">Example Domain</a>
+          <a href="../domain-directory.html">All domains (directory)</a>
+        </div>
+      </li>
+      <li><a href="../governance.html">Governance</a></li>
+      <li><a href="../ingestion-strategies.html">Ingestion</a></li>
+      <li><a href="../deployment-lifecycle.html">Lifecycle</a></li>
+      <li><a href="../entities.html">Entities</a></li>
+      <li><a href="../status.html">Status</a></li>
+      <li><a href="../sitemap.html">Sitemap</a></li>
+      <li><a href="../examples/mermaid-gallery.html">Examples</a></li>
+    </ul>
+  </div>
+  <div class="nav-actions">
+    <button type="button" class="search-icon link-icon" onclick="openSiteSearch()" title="Search (Ctrl/⌘ K)" aria-label="Open site search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    </button>
+  </div>
+</nav>
+<!-- PLATFORM_NAV_END -->
+<main id="main-content" class="container">
+    <header>
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Examples / UI patterns</div>
+      <h1>UI patterns</h1>
+      <p>Non-Mermaid building blocks used across the site. Try search (⌕) and print (FAB).</p>
+    </header>
+
+    <div class="content">
+      <h2>Callouts</h2>
+      <div class="info-box"><p><strong>Info:</strong> how to read this page / context.</p></div>
+      <div class="success-box"><p><strong>Success:</strong> current healthy status.</p></div>
+      <div class="warning-box"><p><strong>Warning:</strong> risks, blockers, caveats.</p></div>
+
+      <h2>Maturity pills</h2>
+      <p>
+        <span class="maturity planned">planned</span>
+        <span class="maturity in-development">in development</span>
+        <span class="maturity production">production</span>
+      </p>
+
+      <h2>Cards / TOC</h2>
+      <div class="card-grid">
+        <a class="card" href="mermaid-gallery.html"><h3>Mermaid gallery</h3><p>Diagram types</p></a>
+        <a class="card" href="../TOOLS.md"><h3>Tools</h3><p>Nav, search, print</p></a>
+      </div>
+
+      <h2 id="timeline">HTML timeline</h2>
+      <div class="timeline">
+        <div class="timeline-item done">
+          <div class="timeline-meta">Done · Jan 2026</div>
+          <strong>Discovery complete</strong>
+          <p>Stakeholders and sources mapped.</p>
+        </div>
+        <div class="timeline-item now">
+          <div class="timeline-meta">Now · Feb 2026</div>
+          <strong>Landing path in progress</strong>
+          <p>Raw ingest for priority tables.</p>
+        </div>
+        <div class="timeline-item next">
+          <div class="timeline-meta">Next</div>
+          <strong>Contract tests</strong>
+          <p>Gate before consumer pilot.</p>
+        </div>
+        <div class="timeline-item deadline">
+          <div class="timeline-meta">Deadline</div>
+          <strong>Hard stop / milestone</strong>
+          <p>Name the date and owner.</p>
+        </div>
+      </div>
+
+      <h2>Color legend</h2>
+      <div class="legend">
+        <span class="legend-item process"><i></i> Process</span>
+        <span class="legend-item success"><i></i> Success</span>
+        <span class="legend-item decision"><i></i> Decision</span>
+        <span class="legend-item external"><i></i> External</span>
+        <span class="legend-item error"><i></i> Error</span>
+      </div>
+
+      <h2>Placeholder</h2>
+      <div class="placeholder">Use when a section is intentionally empty — better than fake content.</div>
+
+      <h2>Table</h2>
+      <table>
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Owner</td><td>Your Name</td></tr>
+          <tr><td>Status</td><td>Example</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>Your Org — Enterprise Data & Analytics</strong></p>
+    <p>Enterprise Data Architecture | examples</p>
+  </footer>
+</body>
+</html>

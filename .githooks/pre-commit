@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Rebuild search index when HTML docs are staged.
+# Opt-in once for this repo:
+#   git config core.hooksPath .githooks
+
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if ! git diff --cached --name-only --diff-filter=ACM | grep -qiE '\.html$'; then
+  exit 0
+fi
+
+if ! command -v python >/dev/null 2>&1 && ! command -v python3 >/dev/null 2>&1; then
+  echo "pre-commit: python not found; skipping search index rebuild" >&2
+  exit 0
+fi
+
+PY=python
+command -v python >/dev/null 2>&1 || PY=python3
+
+if ! "$PY" tools/build_search_index.py --incremental; then
+  echo "pre-commit: hybrid rebuild failed; trying --keyword-only" >&2
+  if ! "$PY" tools/build_search_index.py --keyword-only --full; then
+    echo "pre-commit: search index rebuild failed (continuing commit). Install deps with:" >&2
+    echo "  pip install -r tools/requirements-search.txt" >&2
+    exit 0
+  fi
+fi
+
+if [ -f assets/search-index.json ]; then
+  git add assets/search-index.json
+fi
+if [ -f assets/js/search-index-data.js ]; then
+  git add assets/js/search-index-data.js
+fi
+
+exit 0

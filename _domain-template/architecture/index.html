@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="domain" content="[[DOMAIN_SLUG]]">
+  <meta name="category" content="architecture">
+  <title>Architecture — [[DOMAIN_NAME]]</title>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="platform-nav" aria-label="Platform">
+    <div class="nav-content">
+      <a class="nav-brand" href="../../index.html">
+        <span class="nav-brand-mark">[[PLATFORM_SHORT]]</span>
+        <span class="nav-brand-product">[[PLATFORM_NAME]]</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../../index.html">Home</a></li>
+        <li><a href="../index.html">[[DOMAIN_NAME]]</a></li>
+        <li><a href="../../status.html">Status</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container">
+    <header>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">[[DOMAIN_NAME]]</a> / Architecture</div>
+      <h1>Architecture</h1>
+      <p>Design overview for [[DOMAIN_NAME]].</p>
+    </header>
+
+    <div class="content">
+      <div class="info-box">
+        <p>Add deep pages beside this hub (e.g. layering, catalog strategy, app patterns) and link them as cards when needed.</p>
+      </div>
+
+      <h2>Context</h2>
+      <div class="mermaid">
+flowchart LR
+  S[Source systems] --> I[Ingestion]
+  I --> R[Raw / landing]
+  R --> C[Curated domain model]
+  C --> X[Consumers]
+      </div>
+
+      <h2>Key flows</h2>
+      <div class="placeholder">Add sequence diagrams for the critical happy path and one failure path.</div>
+
+      <h2>Design decisions</h2>
+      <ul>
+        <li>Link ADRs from <code>Notes/adrs/</code> or keep a short decision table here.</li>
+      </ul>
+
+      <h2>Related</h2>
+      <ul>
+        <li><a href="../data-models/index.html">Data models</a></li>
+        <li><a href="../implementation/index.html">Implementation</a></li>
+        <li><a href="../../ingestion-strategies.html">Platform ingestion playbook</a></li>
+      </ul>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>[[ORG_LONG]]</strong></p>
+    <p>[[DOMAIN_NAME]] | [[PLATFORM_NAME]]</p>
+  </footer>
+</body>
+</html>
