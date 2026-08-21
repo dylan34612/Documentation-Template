@@ -10,10 +10,12 @@ Use this pack when you join a new company (or start a greenfield platform) and w
 |---|---|
 | **Platform hubs** | Cross-cutting topics (governance, ingestion, lifecycle, entities, status) |
 | **Domain packs** | Per-business-domain folder with a fixed section contract |
-| **Notes** | Lightweight meeting / decision capture |
+| **Notes** | Meeting / decision capture — markdown source of truth |
+| **Meetings archive** | Generated, searchable page per meeting (`meetings/`) |
 | **Markdown templates** | ADR, tech design, status report |
 | **Prompt examples** | Cursor/agent prompts to fill and maintain the site (`prompts/`) |
 | **Mermaid + UI examples** | Live galleries and snippets (`examples/`) |
+| **Meeting pipeline** | Transcript → note → archive → docs written from the whole corpus (`MEETING-PIPELINE.md`) |
 | **Site toolkit** | Nav standardizer, search index, print CSS (`TOOLS.md`) |
 | **Bootstrap script** | Replace `[[PLACEHOLDERS]]` and copy into a new working folder |
 
@@ -88,6 +90,23 @@ Copy-paste agent prompts live in [`prompts/`](prompts/README.md).
 pip install -r tools/requirements-search.txt   # or: pip install beautifulsoup4 lxml
 python tools/build_search_index.py --keyword-only
 ```
+
+## Meetings → documentation
+
+Let an existing local notetaker record and transcribe; this repo turns the output into
+documentation you can maintain.
+
+```powershell
+python tools/ingest_meeting.py "export.vtt" --domain orders --llm   # transcript → Notes/
+python tools/render_meetings.py                                     # Notes/ → meetings/
+python tools/corpus_context.py --query "cdc" -o pack.md             # all past meetings → context
+```
+
+Then use [`prompts/14-corpus-to-docs.md`](prompts/14-corpus-to-docs.md) to write the settled
+position onto the site. Notetakers summarize one meeting; this writes docs from all of them.
+
+Tool comparison (Hyprnote, Meetily, Vexa, Obsidian, Khoj …) and the rationale:
+[`MEETING-PIPELINE.md`](MEETING-PIPELINE.md).
 
 ## Recommended first week at a new company
 

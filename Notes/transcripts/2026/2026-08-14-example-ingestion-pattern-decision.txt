@@ -1,0 +1,7 @@
+[00:00:01] Dylan: Okay so the main thing today is whether orders ingestion moves to CDC or stays on nightly batch.
+
+[00:00:09] Sam: Nightly batch is missing late-arriving returns. We saw a two percent variance in the recon last week.
+
+[00:00:21] Dylan: Then let's commit to CDC on the orders and order_lines tables. Sam owns the Debezium connector spike by the fifth.
+
+[00:00:35] Priya: Open question is whether the silver layer merge can keep up with that volume. I'll benchmark it.

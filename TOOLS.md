@@ -77,6 +77,9 @@ First Ask/abstractive run downloads a small in-browser model (~250MB once, cache
 | `tools/build_search_index.py` | Build hybrid or `--keyword-only` index |
 | `tools/normalize_footers.py` | Brand line + `.last-updated` markers |
 | `tools/install_git_hooks.py` | Point `core.hooksPath` at `.githooks/` |
+| `tools/ingest_meeting.py` | Transcript (VTT/SRT/JSON/text) → structured note in `Notes/` |
+| `tools/render_meetings.py` | Meeting notes → browsable `meetings/` archive |
+| `tools/corpus_context.py` | Cross-meeting context pack / decision ledger for doc writing |
 | `.githooks/pre-commit` | Rebuild + stage search index when HTML is committed |
 
 ## Conventions
@@ -85,6 +88,19 @@ First Ask/abstractive run downloads a small in-browser model (~250MB once, cache
 2. Re-run the search indexer after adding/renaming public HTML pages
 3. Prefer `--keyword-only` on laptops without ML deps; upgrade to full hybrid when ready
 4. Extend `SYNONYMS` / `ENTRY_POINTS` / `INTENT_PAGE_BOOSTS` in `build_search_index.py` for your org
+
+## Meeting pipeline
+
+```powershell
+python tools/ingest_meeting.py export.vtt --domain orders --llm   # transcript → Notes/
+python tools/render_meetings.py                                   # Notes/ → meetings/
+python tools/corpus_context.py --query "cdc" -o pack.md           # corpus → agent context
+python tools/corpus_context.py --decisions                        # decision ledger
+```
+
+Stdlib only — no extra dependencies. `--llm` talks to any OpenAI-compatible endpoint and
+defaults to Ollama at `http://localhost:11434/v1`. Full rationale and tool comparison:
+[`MEETING-PIPELINE.md`](MEETING-PIPELINE.md).
 
 ## Mermaid
 

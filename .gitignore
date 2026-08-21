@@ -17,3 +17,14 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
+
+# Meeting audio/video: transcripts are committed, recordings are not
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.mp4
+*.mkv
+Notes/recordings/
