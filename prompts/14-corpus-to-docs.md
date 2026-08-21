@@ -14,7 +14,8 @@ python tools/corpus_context.py --query "schema drift" --include-transcripts -o p
 ## 2. Prompt
 
 ```text
-Attached is `pack.md`: a digest of every meeting in my notebook that touched this topic,
+Attached is `pack.md`: a digest of everything in my notebook that touched this topic —
+meetings, documents and my own notes —
 with the note path beside each fact.
 
 Write documentation from the corpus, not a meeting recap. Specifically:
@@ -54,4 +55,5 @@ next pack shows what has already been written up.
 | Quarterly review | `--since` the quarter start, no `--query`; ask for a themes-and-decisions narrative |
 | Decision audit | `python tools/corpus_context.py --decisions`; ask which decisions never reached a doc |
 | Onboarding a domain | `--domain {slug}`; ask for "what a new engineer must know", written as discovery |
-| Stale-doc sweep | Attach the pack *and* the current page; ask what the page now contradicts |
+| Stale-doc sweep | `python tools/doc_freshness.py --emit-prompts refresh/` writes one brief per stale page |
+| Documents only | `--type document`; ask what the specs say that the site does not |

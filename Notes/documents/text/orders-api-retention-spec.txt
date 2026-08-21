@@ -1,0 +1,3 @@
+# Orders API retention spec
+Finance requires seven year retention for order records.
+The silver layer merge must preserve soft-deleted rows for audit.

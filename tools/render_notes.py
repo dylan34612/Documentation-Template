@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Render meeting notes in Notes/ into the browsable meetings/ HTML archive.
+"""Render notes in Notes/ into the browsable archive/ HTML pages.
 
 Notes are the source of truth (git-friendly, greppable, easy to hand-edit).
 This script projects them into the same static-site shape as the rest of the
 notebook so they are linkable, printable and picked up by build_search_index.py.
 
-Usage:
-  python tools/render_meetings.py
-  python tools/render_meetings.py --clean     # drop generated pages with no note
+Handles every note type — meetings, calls, journals, ideas, reading notes.
 
-Reads:  Notes/**/*.md with `type: meeting` front matter
-Writes: meetings/index.html
-        meetings/{YYYY}/{YYYY-MM-DD}-{slug}.html
+Usage:
+  python tools/render_notes.py
+  python tools/render_notes.py --no-clean     # keep pages whose note was deleted
+
+Reads:  Notes/**/*.md with a recognized `type:` in front matter
+Writes: archive/index.html
+        archive/{YYYY}/{YYYY-MM-DD}-{slug}.html
 """
 
 from __future__ import annotations
@@ -23,15 +25,20 @@ import re
 from pathlib import Path
 from typing import Any
 
+NOTE_TYPES = (
+    "meeting", "call", "interview", "journal", "idea", "reading", "lecture", "document",
+)
+WORK_TYPES = {"meeting", "call", "interview"}
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NOTES_DIR = REPO_ROOT / "Notes"
-MEETINGS_DIR = REPO_ROOT / "meetings"
+ARCHIVE_DIR = REPO_ROOT / "archive"
 NAV_TEMPLATE = REPO_ROOT / "tools" / "nav_template.html"
 
 PLATFORM_NAME = "Enterprise Data Architecture"
 ORG_LONG = "Your Org — Enterprise Data & Analytics"
 YEAR = "2026"
-GENERATED_MARK = "<!-- generated-by: tools/render_meetings.py -->"
+GENERATED_MARK = "<!-- generated-by: tools/render_notes.py -->"
 
 INLINE_CODE_RE = re.compile(r"`([^`]+)`")
 BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
@@ -47,7 +54,7 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 # --------------------------------------------------------------------------- #
 
 def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
-    """Parse the flat YAML subset written by ingest_meeting.py."""
+    """Parse the flat YAML subset written by the ingest tools."""
     if not text.lstrip().startswith("---"):
         return {}, text
     body = text.lstrip()
@@ -247,7 +254,8 @@ def collect_notes() -> list[dict[str, Any]]:
     for path in sorted(NOTES_DIR.rglob("*.md")):
         text = path.read_text(encoding="utf-8", errors="replace")
         front, body = parse_front_matter(text)
-        if front.get("type") != "meeting":
+        note_type = str(front.get("type") or "")
+        if note_type not in NOTE_TYPES:
             continue
         meeting_date = str(front.get("date") or "")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meeting_date):
@@ -258,6 +266,7 @@ def collect_notes() -> list[dict[str, Any]]:
             {
                 "path": path,
                 "front": front,
+                "note_type": note_type,
                 "body": body,
                 "date": meeting_date,
                 "year": meeting_date[:4],
@@ -266,16 +275,17 @@ def collect_notes() -> list[dict[str, Any]]:
                 "domain": str(front.get("domain") or ""),
                 "tags": front.get("tags") or [],
                 "attendees": front.get("attendees") or [],
-                "out": MEETINGS_DIR / meeting_date[:4] / f"{meeting_date}-{slug}.html",
+                "out": ARCHIVE_DIR / meeting_date[:4] / f"{meeting_date}-{slug}.html",
+                "people_label": "Attendees" if note_type in WORK_TYPES else "People",
             }
         )
     notes.sort(key=lambda n: (n["date"], n["slug"]), reverse=True)
     return notes
 
 
-def rebase_transcript_link(body: str, note: dict[str, Any]) -> str:
-    """Transcript links are stored relative to the note; re-base them to the page."""
-    rel = str(note["front"].get("transcript") or "")
+def rebase_body_link(body: str, note: dict[str, Any]) -> str:
+    """Body-text links are stored relative to the note; re-base them to the page."""
+    rel = str(note["front"].get("transcript") or note["front"].get("text_file") or "")
     if not rel:
         return body
     target = (note["path"].parent / rel).resolve()
@@ -289,6 +299,7 @@ def render_note_page(note: dict[str, Any]) -> str:
     front = note["front"]
     prefix = "../../"
     attendees = ", ".join(note["attendees"]) or "unknown"
+    note_type = note["note_type"]
     tags = "".join(
         f'<span class="maturity planned">{html.escape(str(t))}</span> ' for t in note["tags"]
     )
@@ -300,7 +311,8 @@ def render_note_page(note: dict[str, Any]) -> str:
     meta_box = f"""      <div class="info-box">
         <p><strong>Date:</strong> {note['date']}
            &nbsp;·&nbsp; <strong>Domain:</strong> {html.escape(note['domain'] or 'unassigned')}
-           &nbsp;·&nbsp; <strong>Attendees:</strong> {html.escape(attendees)}
+           &nbsp;·&nbsp; <strong>Type:</strong> {html.escape(note_type)}
+           &nbsp;·&nbsp; <strong>{note["people_label"]}:</strong> {html.escape(attendees)}
            {f"&nbsp;·&nbsp; <strong>Length:</strong> {html.escape(duration)} min" if duration else ""}
            {f"&nbsp;·&nbsp; <strong>Captured with:</strong> {html.escape(source)}" if source else ""}</p>
         {f"<p>{tags}</p>" if tags else ""}
@@ -308,10 +320,11 @@ def render_note_page(note: dict[str, Any]) -> str:
 
     # Drop the note's h1 and the repeated meta line; the header and box cover them.
     body = re.sub(r"^\s*\*\*Date:\*\*.*$", "", note["body"], count=1, flags=re.M)
-    body = rebase_transcript_link(body, note)
+    body = rebase_body_link(body, note)
     content = meta_box + "\n" + render_markdown(body)
 
     extra_meta = f'  <meta name="date" content="{note["date"]}">\n'
+    extra_meta += f'  <meta name="note-type" content="{html.escape(note_type, quote=True)}">\n'
     if note["domain"]:
         extra_meta += f'  <meta name="domain" content="{html.escape(note["domain"], quote=True)}">\n'
     if note["tags"]:
@@ -319,13 +332,13 @@ def render_note_page(note: dict[str, Any]) -> str:
 
     breadcrumb = (
         f'<a href="{prefix}index.html">Home</a> / '
-        f'<a href="{prefix}meetings/index.html">Meetings</a> / {html.escape(note["title"])}'
+        f'<a href="{prefix}archive/index.html">Archive</a> / {html.escape(note["title"])}'
     )
     return page_shell(
         prefix=prefix,
         title=note["title"],
-        category="meeting",
-        subtitle=f"Meeting note captured {note['date']}. Source of truth: "
+        category="note",
+        subtitle=f"{note_type.title()} note captured {note['date']}. Source of truth: "
         f'<code>{html.escape(note["path"].relative_to(REPO_ROOT).as_posix())}</code>.',
         breadcrumb=breadcrumb,
         content=content,
@@ -336,17 +349,28 @@ def render_note_page(note: dict[str, Any]) -> str:
 def render_hub(notes: list[dict[str, Any]]) -> str:
     prefix = "../"
     domains = sorted({n["domain"] for n in notes if n["domain"]})
-    options = "".join(f'<option value="{html.escape(d, quote=True)}">{html.escape(d)}</option>' for d in domains)
+    types = sorted({n["note_type"] for n in notes})
+    domain_options = "".join(
+        f'<option value="{html.escape(d, quote=True)}">{html.escape(d)}</option>' for d in domains
+    )
+    type_options = "".join(
+        f'<option value="{html.escape(ty, quote=True)}">{html.escape(ty)}</option>' for ty in types
+    )
 
     rows: list[str] = []
     for note in notes:
         href = f"{note['year']}/{note['date']}-{note['slug']}.html"
         tags = ", ".join(str(t) for t in note["tags"][:4])
+        haystack = " ".join(
+            [note["title"], tags, " ".join(str(a) for a in note["attendees"]), note["note_type"]]
+        ).lower()
         rows.append(
             f'        <tr data-domain="{html.escape(note["domain"], quote=True)}" '
-            f'data-search="{html.escape((note["title"] + " " + tags + " " + " ".join(str(a) for a in note["attendees"])).lower(), quote=True)}">'
+            f'data-type="{html.escape(note["note_type"], quote=True)}" '
+            f'data-search="{html.escape(haystack, quote=True)}">'
             f'<td>{note["date"]}</td>'
             f'<td><a href="{href}">{html.escape(note["title"])}</a></td>'
+            f'<td>{html.escape(note["note_type"])}</td>'
             f'<td>{html.escape(note["domain"] or "—")}</td>'
             f'<td>{html.escape(tags or "—")}</td>'
             f'<td>{note["front"].get("decisions_count") or "0"}</td>'
@@ -354,27 +378,30 @@ def render_hub(notes: list[dict[str, Any]]) -> str:
             "</tr>"
         )
 
-    table_body = "\n".join(rows) if rows else '        <tr><td colspan="6">No meetings ingested yet.</td></tr>'
+    table_body = "\n".join(rows) if rows else '        <tr><td colspan="7">Nothing ingested yet.</td></tr>'
 
     content = f"""      <div class="info-box">
-        <p>Every ingested meeting, newest first. These pages are <strong>generated</strong> from
-        markdown in <code>Notes/</code> by <code>tools/render_meetings.py</code> — edit the note,
-        not the page. This archive is the retrieval corpus; durable conclusions belong on the
-        platform and domain pages.</p>
+        <p>Every captured note, newest first — meetings, calls, journals, ideas, reading.
+        These pages are <strong>generated</strong> from markdown in <code>Notes/</code> by
+        <code>tools/render_notes.py</code> — edit the note, not the page. This archive is the
+        retrieval corpus; durable conclusions belong on the platform and domain pages.</p>
       </div>
 
       <h2>Filter</h2>
       <p>
-        <input type="search" id="meeting-filter" placeholder="Filter by title, tag or attendee…"
-               aria-label="Filter meetings" style="padding:.5rem;min-width:18rem;">
-        <select id="meeting-domain" aria-label="Filter by domain" style="padding:.5rem;">
-          <option value="">All domains</option>{options}
+        <input type="search" id="note-filter" placeholder="Filter by title, tag or person…"
+               aria-label="Filter notes" style="padding:.5rem;min-width:18rem;">
+        <select id="note-type" aria-label="Filter by type" style="padding:.5rem;">
+          <option value="">All types</option>{type_options}
+        </select>
+        <select id="note-domain" aria-label="Filter by domain" style="padding:.5rem;">
+          <option value="">All domains</option>{domain_options}
         </select>
       </p>
 
-      <h2>Meetings</h2>
-      <table id="meeting-table">
-        <thead><tr><th>Date</th><th>Title</th><th>Domain</th><th>Tags</th><th>Decisions</th><th>Actions</th></tr></thead>
+      <h2>Notes</h2>
+      <table id="note-table">
+        <thead><tr><th>Date</th><th>Title</th><th>Type</th><th>Domain</th><th>Tags</th><th>Decisions</th><th>Actions</th></tr></thead>
         <tbody>
 {table_body}
         </tbody>
@@ -383,63 +410,71 @@ def render_hub(notes: list[dict[str, Any]]) -> str:
       <h2>Working the corpus</h2>
       <ul>
         <li><strong>Find one thing:</strong> Ctrl/⌘K site search covers these pages once the index is rebuilt.</li>
-        <li><strong>Ask across meetings:</strong> <code>python tools/corpus_context.py --query "cdc"</code> assembles a context pack.</li>
+        <li><strong>Ask across notes:</strong> <code>python tools/corpus_context.py --query "cdc"</code> assembles a context pack.</li>
         <li><strong>Promote to docs:</strong> see <code>prompts/14-corpus-to-docs.md</code>.</li>
       </ul>
 
 <script>
 (function () {{
-  var box = document.getElementById('meeting-filter');
-  var domain = document.getElementById('meeting-domain');
+  var box = document.getElementById('note-filter');
+  var typeSel = document.getElementById('note-type');
+  var domainSel = document.getElementById('note-domain');
   var rows = Array.prototype.slice.call(
-    document.querySelectorAll('#meeting-table tbody tr')
+    document.querySelectorAll('#note-table tbody tr')
   );
   function apply() {{
     var q = (box.value || '').toLowerCase().trim();
-    var d = domain.value;
+    var ty = typeSel.value;
+    var d = domainSel.value;
     rows.forEach(function (row) {{
       var hitText = !q || (row.getAttribute('data-search') || '').indexOf(q) !== -1;
+      var hitType = !ty || row.getAttribute('data-type') === ty;
       var hitDomain = !d || row.getAttribute('data-domain') === d;
-      row.style.display = hitText && hitDomain ? '' : 'none';
+      row.style.display = hitText && hitType && hitDomain ? '' : 'none';
     }});
   }}
-  if (box && domain) {{
+  if (box && typeSel && domainSel) {{
     box.addEventListener('input', apply);
-    domain.addEventListener('change', apply);
+    typeSel.addEventListener('change', apply);
+    domainSel.addEventListener('change', apply);
   }}
 }})();
 </script>"""
 
     return page_shell(
         prefix=prefix,
-        title="Meetings",
+        title="Archive",
         category="platform",
-        subtitle=f"{len(notes)} ingested meeting{'' if len(notes) == 1 else 's'} — the raw material behind the documentation.",
-        breadcrumb=f'<a href="{prefix}index.html">Home</a> / Meetings',
+        subtitle=f"{len(notes)} captured note{'' if len(notes) == 1 else 's'} — the raw material behind the documentation.",
+        breadcrumb=f'<a href="{prefix}index.html">Home</a> / Archive',
         content=content,
     )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--clean", action="store_true", help="Delete generated pages that no longer have a note")
+    parser.add_argument(
+        "--no-clean", dest="clean", action="store_false",
+        help="Keep generated pages whose note is gone (default: remove them, so the\n"
+             "archive always mirrors Notes/)",
+    )
     args = parser.parse_args()
 
     notes = collect_notes()
-    MEETINGS_DIR.mkdir(parents=True, exist_ok=True)
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
-    expected: set[Path] = {MEETINGS_DIR / "index.html"}
+    expected: set[Path] = {ARCHIVE_DIR / "index.html"}
     for note in notes:
         note["out"].parent.mkdir(parents=True, exist_ok=True)
         note["out"].write_text(render_note_page(note), encoding="utf-8")
         expected.add(note["out"])
 
-    (MEETINGS_DIR / "index.html").write_text(render_hub(notes), encoding="utf-8")
-    print(f"Rendered {len(notes)} meeting page(s) + meetings/index.html")
+    (ARCHIVE_DIR / "index.html").write_text(render_hub(notes), encoding="utf-8")
+    print(f"Rendered {len(notes)} note page(s) + archive/index.html")
 
     if args.clean:
         removed = 0
-        for page in MEETINGS_DIR.rglob("*.html"):
+        for page in ARCHIVE_DIR.rglob("*.html"):
             if page in expected:
                 continue
             if GENERATED_MARK in page.read_text(encoding="utf-8", errors="replace"):

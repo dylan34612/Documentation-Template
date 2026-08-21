@@ -40,7 +40,7 @@ Optional add-ons (only if the platform uses them):
 ## Navigation rules
 
 1. Keep a single platform nav pattern on every page (see stubs).
-2. Top bar = hubs only (Home, Domains, Governance, Ingestion, Lifecycle, Entities, Status, Meetings).
+2. Top bar = hubs only (Home, Domains, Governance, Ingestion, Lifecycle, Entities, Status, Archive).
 3. Domain deep links live under the Domains dropdown or domain home cards.
 4. Breadcrumbs on every page: `Home / … / Current`.
 5. Relative asset prefixes: `assets/` at root, `../assets/` one level down, `../../assets/` two levels, etc.
@@ -50,7 +50,7 @@ Optional add-ons (only if the platform uses them):
 
 Every HTML page should include:
 
-- `<meta name="category" …>` — `platform` | `domain-home` | `architecture` | `data-models` | `details` | `implementation` | `report` | `meeting`
+- `<meta name="category" …>` — `platform` | `domain-home` | `architecture` | `data-models` | `details` | `implementation` | `report` | `note`
 - Domain pages: `<meta name="domain" content="{slug}">`
 - Domain pages: `<meta name="maturity" content="planned|in-development|production">`
 - Title: `{Page} — Enterprise Data Architecture`
@@ -70,8 +70,9 @@ Every HTML page should include:
 |---|---|
 | Domain folder | `kebab-case` + `-domain` (e.g. `orders-domain`) |
 | Report file | `YYYY-MM-DD-{slug}-report.html` |
-| Meeting note | `Notes/{YYYY}/{YYYY-MM-DD}-{slug}.md` |
-| Meeting page | `meetings/{YYYY}/{YYYY-MM-DD}-{slug}.html` *(generated — never hand-edit)* |
+| Note | `Notes/{YYYY}/{YYYY-MM-DD}-{slug}.md` |
+| Document note | `Notes/documents/{slug}.md` |
+| Archive page | `archive/{YYYY}/{YYYY-MM-DD}-{slug}.html` *(generated — never hand-edit)* |
 | Mermaid ids | stable, no spaces |
 | Internal anchors | kebab-case |
 
@@ -95,9 +96,9 @@ Every HTML page should include:
 
 ## Generated pages
 
-`meetings/**` is written by `tools/render_meetings.py` from markdown in `Notes/`. Generated
-pages carry `<!-- generated-by: tools/render_meetings.py -->`; edit the note and re-run the
-renderer instead of editing the page. See `MEETING-PIPELINE.md`.
+`archive/**` is written by `tools/render_notes.py` from markdown in `Notes/`. Generated pages
+carry `<!-- generated-by: tools/render_notes.py -->`; edit the note and re-run the renderer
+instead of editing the page. See `NOTES-PIPELINE.md`.
 
 ## Mermaid & tooling
 

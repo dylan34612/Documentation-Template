@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Normalize a meeting transcript into a structured, searchable note.
+"""Normalize any transcript into a structured, searchable note.
 
 Capture and speech-to-text are delegated to whatever recorder you like
 (Hyprnote/anarlog, Meetily, Vexa, plain whisper.cpp ...). This script takes
 whatever transcript file that tool produces and lands it in the notebook in one
-consistent shape, so the whole meeting corpus stays greppable and indexable.
+consistent shape, so the whole corpus stays greppable and indexable.
+
+Works for work meetings and personal recordings alike — set --type.
 
 Usage:
-  python tools/ingest_meeting.py rec.vtt --title "Orders ingestion sync" --domain orders
-  python tools/ingest_meeting.py rec.json --llm                 # structure with a local LLM
-  python tools/ingest_meeting.py rec.txt --date 2026-08-14 --attendees "Dylan, Sam"
+  python tools/ingest_transcript.py rec.vtt --title "Orders ingestion sync" --domain orders
+  python tools/ingest_transcript.py rec.json --llm              # structure with a local LLM
+  python tools/ingest_transcript.py voice.m4a.txt --type idea   # personal voice memo
 
 Accepts WebVTT (.vtt), SubRip (.srt), Whisper / WhisperX / notetaker JSON,
 or plain text / markdown.
@@ -19,7 +21,7 @@ Writes:
   Notes/transcripts/{YYYY}/{YYYY-MM-DD}-{slug}.txt    speaker-labelled transcript
 
 Then:
-  python tools/render_meetings.py          # notes -> meetings/ HTML archive
+  python tools/render_notes.py             # notes -> archive/ HTML pages
   python tools/build_search_index.py --keyword-only
 """
 
@@ -43,6 +45,11 @@ TRANSCRIPT_DIR = NOTES_DIR / "transcripts"
 DEFAULT_LLM_BASE_URL = os.environ.get("MEETING_LLM_BASE_URL", "http://localhost:11434/v1")
 DEFAULT_LLM_MODEL = os.environ.get("MEETING_LLM_MODEL", "llama3.1:8b")
 MAX_LLM_TRANSCRIPT_CHARS = 60_000
+
+# Note types the notebook understands. `meeting` is the work default; the rest
+# exist so the same pipeline carries personal capture.
+# Transcript-backed types. `document` is produced by ingest_document.py instead.
+NOTE_TYPES = ("meeting", "call", "interview", "journal", "idea", "reading", "lecture")
 
 TS_RE = re.compile(r"(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})|(\d{1,2}):(\d{2})[.,](\d{1,3})")
 VTT_VOICE_RE = re.compile(r"<v\s+([^>]+)>(.*?)(?:</v>|$)", re.S)
@@ -241,10 +248,10 @@ def render_transcript(turns: list[dict[str, Any]]) -> str:
 # Optional LLM structuring
 # --------------------------------------------------------------------------- #
 
-STRUCTURE_PROMPT = """You are summarizing an engineering meeting transcript for an \
-architecture notebook. Return ONLY a JSON object, no prose, with these keys:
+STRUCTURE_PROMPT = """You are summarizing a {kind} transcript for a personal knowledge \
+notebook. Return ONLY a JSON object, no prose, with these keys:
 
-  "title":       short descriptive meeting title (max 8 words)
+  "title":       short descriptive title (max 8 words)
   "summary":     3-6 sentence plain summary of what was discussed and why it matters
   "topics":      array of 3-8 short topic tags (lowercase, kebab-case)
   "attendees":   array of speaker names actually present in the transcript
@@ -262,12 +269,13 @@ Transcript:
 """
 
 
-def structure_with_llm(transcript: str, base_url: str, model: str, timeout: int = 300) -> dict[str, Any]:
+def structure_with_llm(
+    transcript: str, base_url: str, model: str, kind: str = "meeting", timeout: int = 300
+) -> dict[str, Any]:
+    prompt = STRUCTURE_PROMPT.format(kind=kind) + transcript[:MAX_LLM_TRANSCRIPT_CHARS]
     payload = {
         "model": model,
-        "messages": [
-            {"role": "user", "content": STRUCTURE_PROMPT + transcript[:MAX_LLM_TRANSCRIPT_CHARS]}
-        ],
+        "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.1,
         "stream": False,
     }
@@ -350,6 +358,7 @@ def _bullets(items: list[str], empty: str) -> str:
 
 def build_note(
     *,
+    note_type: str,
     meeting_date: str,
     title: str,
     slug: str,
@@ -370,7 +379,7 @@ def build_note(
     front_matter = "\n".join(
         [
             "---",
-            "type: meeting",
+            f"type: {note_type}",
             f"date: {meeting_date}",
             f"title: {yaml_scalar(title)}",
             f"slug: {slug}",
@@ -388,10 +397,23 @@ def build_note(
         ]
     )
 
+    is_work = note_type in {"meeting", "call", "interview"}
+    people_label = "Attendees" if is_work else "People"
+    systems_label = "Systems and artifacts mentioned" if is_work else "References mentioned"
+    checklist_label = "Promotion checklist" if is_work else "Follow-up"
+    checklist = (
+        "- [ ] Domain details / discovery page\n"
+        "- [ ] Architecture design decisions\n"
+        "- [ ] Status blockers / next\n"
+        "- [ ] ADR for any durable decision above"
+        if is_work
+        else "- [ ] Anything here worth writing up properly?\n"
+        "- [ ] Anything here that is really a task?"
+    )
     body = f"""
 # {title}
 
-**Date:** {meeting_date}  **Domain:** {domain or "_unassigned_"}  **Attendees:** {", ".join(attendees) or "_unknown_"}
+**Date:** {meeting_date}  **Domain:** {domain or "_unassigned_"}  **{people_label}:** {", ".join(attendees) or "_unknown_"}
 
 ## Summary
 
@@ -409,7 +431,7 @@ def build_note(
 
 {_bullets([str(q) for q in questions], "none recorded")}
 
-## Systems and artifacts mentioned
+## {systems_label}
 
 {_bullets([str(s) for s in systems], "none recorded")}
 
@@ -417,12 +439,9 @@ def build_note(
 
 [Full speaker-labelled transcript]({transcript_rel})
 
-## Promotion checklist
+## {checklist_label}
 
-- [ ] Domain details / discovery page
-- [ ] Architecture design decisions
-- [ ] Status blockers / next
-- [ ] ADR for any durable decision above
+{checklist}
 """
     return front_matter + body
 
@@ -454,7 +473,11 @@ def main() -> int:
     parser.add_argument("transcript", type=Path, help="Transcript file (.vtt, .srt, .json, .txt, .md)")
     parser.add_argument("--title", help="Meeting title (defaults to the LLM's title, then the filename)")
     parser.add_argument("--date", dest="meeting_date", help="Meeting date YYYY-MM-DD (default: from filename or mtime)")
-    parser.add_argument("--domain", default="", help="Domain slug this meeting belongs to")
+    parser.add_argument(
+        "--type", dest="note_type", default="meeting", choices=NOTE_TYPES,
+        help="Note type (default: meeting). Personal capture: journal, idea, reading, lecture",
+    )
+    parser.add_argument("--domain", default="", help="Domain slug or personal topic this note belongs to")
     parser.add_argument("--attendees", help="Comma-separated attendee names")
     parser.add_argument("--tags", help="Comma-separated tags")
     parser.add_argument("--source", default="", help="Recorder that produced the transcript (e.g. hyprnote, meetily)")
@@ -482,7 +505,9 @@ def main() -> int:
     structured: dict[str, Any] = {}
     if args.llm:
         print(f"  → structuring with {args.llm_model} at {args.llm_base_url} …", flush=True)
-        structured = structure_with_llm(transcript_text, args.llm_base_url, args.llm_model)
+        structured = structure_with_llm(
+            transcript_text, args.llm_base_url, args.llm_model, kind=args.note_type
+        )
 
     title = args.title or str(structured.get("title") or "").strip() or args.transcript.stem.replace("_", " ").replace("-", " ").title()
     slug = slugify(title, fallback=slugify(args.transcript.stem))
@@ -504,6 +529,7 @@ def main() -> int:
     transcript_rel = os.path.relpath(transcript_path, note_path.parent).replace("\\", "/")
 
     note = build_note(
+        note_type=args.note_type,
         meeting_date=meeting_date,
         title=title,
         slug=slug,
@@ -533,7 +559,7 @@ def main() -> int:
 
     print(f"Wrote {note_path.relative_to(REPO_ROOT)}")
     print(f"Wrote {transcript_path.relative_to(REPO_ROOT)} ({len(turns)} turns)")
-    print("Next: python tools/render_meetings.py && python tools/build_search_index.py --keyword-only")
+    print("Next: python tools/render_notes.py && python tools/build_search_index.py --keyword-only")
     return 0
 
 

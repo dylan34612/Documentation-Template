@@ -1,20 +1,55 @@
-# Meeting pipeline
+# Notes pipeline
 
-How to get from *sitting in a meeting* to *documentation that stays true*, without writing
-notes by hand.
+How to get from *raw material* — meetings, documents, your own notes — to *documentation that
+stays true*, without writing it all by hand.
+
+## What this is aiming at
+
+Roughly what Microsoft Copilot / WorkIQ does inside the Microsoft graph: one index across
+everything you have, and documentation that keeps up. The differences are worth being clear
+about, in both directions.
+
+| | Copilot / WorkIQ | This notebook |
+|---|---|---|
+| Corpus | Your tenant: Outlook, Teams, SharePoint, OneDrive | Anything you put in `Notes/` and `inbox/` |
+| Meeting capture | Automatic, inside Teams | Any local notetaker, or a manual transcript |
+| Index | Managed, permission-aware | Local files + `build_search_index.py` |
+| Answers questions | Yes | Yes (`corpus_context.py`, site search, or an Obsidian AI plugin) |
+| **Writes and maintains documentation** | No — it answers, you still write | **Yes — that is the point** |
+| Works outside one vendor | No | Yes; it is a folder of markdown |
+| Runs with no cloud | No | Yes, end to end, with a local model |
+
+The trade is real: you give up the automatic tenant-wide crawl and get a corpus you assemble
+deliberately. In exchange the output is *documentation*, not a chat window, and nothing leaves
+the machine unless you choose a hosted model.
 
 ## The three jobs (only one is unsolved)
 
 | Job | Status | Who does it |
 |---|---|---|
 | **Capture + transcribe** — record the room/call, speech-to-text, speaker labels | **Solved.** Many good local tools | An off-the-shelf notetaker |
-| **Archive + retrieve** — keep every meeting, search across all of them | **Mostly solved.** Any markdown vault + semantic search | Notetaker export → `Notes/` → site search |
-| **Synthesize** — write and *maintain* documentation from the whole corpus | **Not solved off the shelf** | `tools/corpus_context.py` + `prompts/14-corpus-to-docs.md` |
+| **Archive + retrieve** — keep everything, search across all of it | **Mostly solved.** Any markdown vault + semantic search | `ingest_*` → `Notes/` → site search |
+| **Synthesize** — write and *maintain* documentation from the whole corpus | **Not solved off the shelf** | `corpus_context.py` + `doc_freshness.py` + `prompts/14-corpus-to-docs.md` |
 
 Every notetaker on the market summarizes **one meeting**. Documentation is written from
 **many** — the tenth meeting about ingestion should update the ingestion page, not produce a
 tenth summary nobody reads. That last row is the only part worth building yourself, and it is
 small. Do not build a recorder.
+
+## What goes in the corpus
+
+Everything lands in `Notes/` in one shape, whatever it started as:
+
+| Source | Tool | Lands as |
+|---|---|---|
+| Recorded meeting | `ingest_transcript.py` | `type: meeting` + transcript |
+| Voice memo, lecture, interview | `ingest_transcript.py --type idea\|lecture\|interview` | typed note + transcript |
+| PDF, Word, PowerPoint, Excel, HTML, text | `ingest_document.py` | `type: document` + extracted text |
+| A folder of documents | `ingest_document.py --dir inbox --recursive` | one note each |
+| Something you type | `new_note.py --type journal\|idea\|reading` | typed note |
+| Email | export to `inbox/`, then `ingest_document.py` (see `OBSIDIAN.md`) | `type: document` |
+
+One query then reaches all of it.
 
 ## Recommended stack
 
@@ -29,6 +64,9 @@ small. Do not build a recorder.
    the existing Ctrl/⌘K site search on the next index build.
 4. **Synthesize:** `python tools/corpus_context.py --query "<topic>"` → paste into the agent
    prompt in `prompts/14-corpus-to-docs.md`.
+5. **Stay honest:** `python tools/doc_freshness.py` lists pages the corpus has moved past, and
+   `--emit-prompts` writes a per-page refresh brief with the evidence attached. Run it weekly;
+   it is the difference between documentation that decays and documentation that keeps up.
 
 ### If you would rather not self-host the capture
 
@@ -85,16 +123,22 @@ own capture.
 ## Commands
 
 ```powershell
-# once per meeting
-python tools/ingest_meeting.py "C:\path\to\export.vtt" --domain orders --llm
+# one-time, anywhere you clone this
+python tools/setup.py --all                    # or: .\tools\setup.ps1 -All
 
-# after ingesting
-python tools/render_meetings.py
+# capture
+python tools/ingest_transcript.py "C:\path\to\export.vtt" --domain orders --llm
+python tools/ingest_document.py --dir inbox --recursive --llm
+python tools/new_note.py "Title" --type journal --open
+
+# publish
+python tools/render_notes.py
 python tools/build_search_index.py --keyword-only
 
-# when writing docs from history
+# write documentation from history
 python tools/corpus_context.py --query "cdc ingestion" --include-transcripts -o pack.md
 python tools/corpus_context.py --decisions          # every decision ever recorded
+python tools/doc_freshness.py --emit-prompts refresh/
 ```
 
 `--llm` targets any OpenAI-compatible endpoint; it defaults to Ollama at
@@ -109,3 +153,6 @@ and the sections left for you or an agent to fill.
 - **Audio stays out of git.** `.gitignore` excludes media; transcripts are text and are kept.
 - The warning in `Notes/README.md` still applies: no credentials, production data or
   employer-confidential schemas in a portable personal copy.
+- **Documents you index are copied as text into `Notes/documents/`.** That is what makes them
+  searchable, and it is also how a confidential PDF quietly ends up in git. Check what you
+  point `--dir` at.

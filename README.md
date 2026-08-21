@@ -10,34 +10,46 @@ Use this pack when you join a new company (or start a greenfield platform) and w
 |---|---|
 | **Platform hubs** | Cross-cutting topics (governance, ingestion, lifecycle, entities, status) |
 | **Domain packs** | Per-business-domain folder with a fixed section contract |
-| **Notes** | Meeting / decision capture — markdown source of truth |
-| **Meetings archive** | Generated, searchable page per meeting (`meetings/`) |
+| **Notes** | Meetings, documents, personal notes — markdown source of truth |
+| **Archive** | Generated, searchable page per note (`archive/`) |
 | **Markdown templates** | ADR, tech design, status report |
 | **Prompt examples** | Cursor/agent prompts to fill and maintain the site (`prompts/`) |
 | **Mermaid + UI examples** | Live galleries and snippets (`examples/`) |
-| **Meeting pipeline** | Transcript → note → archive → docs written from the whole corpus (`MEETING-PIPELINE.md`) |
+| **Notes pipeline** | Transcripts, documents and typed notes → one corpus → docs written from all of it (`NOTES-PIPELINE.md`) |
+| **Freshness check** | Pages the corpus has moved past (`tools/doc_freshness.py`) |
 | **Site toolkit** | Nav standardizer, search index, print CSS (`TOOLS.md`) |
 | **Bootstrap script** | Replace `[[PLACEHOLDERS]]` and copy into a new working folder |
 
 ## Quick start
 
-1. Edit `CONFIG.md` with your org/platform names (defaults are fine for a preview).
-2. Apply config so placeholders resolve and the primary domain pack exists:
+One command from a fresh clone:
 
 ```powershell
-python tools/apply_config.py
-python tools/standardize_navbars.py
-python tools/build_search_index.py --keyword-only
+python tools/setup.py --all          # Windows: .\tools\setup.ps1 -All
 ```
 
-3. Open `index.html` (or use Live Server) — you should see one nav bar and real titles (not `Enterprise Data Architecture`).
-4. For a clean working copy elsewhere:
+```bash
+./tools/setup.sh --all               # macOS / Linux
+```
+
+That creates the corpus folders, applies `CONFIG.md`, standardizes nav, renders the archive,
+builds the search index, installs the git hooks and (with `--all`) scaffolds `Notes/` as an
+Obsidian vault. It is idempotent — re-run it any time.
+
+Building a personal knowledge base rather than an architecture notebook?
+`python tools/setup.py --profile personal --all`.
+
+Then:
+
+1. Edit `CONFIG.md` with your org/platform names and re-run setup (defaults are fine for a preview).
+2. Open `index.html` (or use Live Server) — you should see one nav bar and real titles.
+3. For a clean working copy elsewhere:
 
 ```powershell
 .\tools\bootstrap.ps1 -OutputPath "..\My-Architecture-Notes"
 ```
 
-5. Duplicate `_domain-template/` → `{slug}-domain/` for each additional domain.
+4. Duplicate `_domain-template/` → `{slug}-domain/` for each additional domain.
 
 ## Mental model
 
@@ -91,22 +103,25 @@ pip install -r tools/requirements-search.txt   # or: pip install beautifulsoup4 
 python tools/build_search_index.py --keyword-only
 ```
 
-## Meetings → documentation
+## Everything → one corpus → documentation
 
-Let an existing local notetaker record and transcribe; this repo turns the output into
-documentation you can maintain.
+Meetings, documents and your own notes land in `Notes/` in one shape, so a single query reaches
+all of them — and the documentation gets written from the whole history rather than one meeting.
 
 ```powershell
-python tools/ingest_meeting.py "export.vtt" --domain orders --llm   # transcript → Notes/
-python tools/render_meetings.py                                     # Notes/ → meetings/
-python tools/corpus_context.py --query "cdc" -o pack.md             # all past meetings → context
+python tools/ingest_transcript.py "export.vtt" --domain orders --llm   # recording → Notes/
+python tools/ingest_document.py --dir inbox --recursive                # PDFs, Word, decks →
+python tools/new_note.py "Idea" --type idea --open                     # typed capture →
+python tools/render_notes.py                                           # Notes/ → archive/
+python tools/corpus_context.py --query "cdc" -o pack.md                # all of it → context
+python tools/doc_freshness.py                                          # what has gone stale?
 ```
 
 Then use [`prompts/14-corpus-to-docs.md`](prompts/14-corpus-to-docs.md) to write the settled
 position onto the site. Notetakers summarize one meeting; this writes docs from all of them.
 
-Tool comparison (Hyprnote, Meetily, Vexa, Obsidian, Khoj …) and the rationale:
-[`MEETING-PIPELINE.md`](MEETING-PIPELINE.md).
+- [`NOTES-PIPELINE.md`](NOTES-PIPELINE.md) — the pipeline, and how it compares to Copilot/WorkIQ
+- [`OBSIDIAN.md`](OBSIDIAN.md) — use `Notes/` as an Obsidian vault, and connect email
 
 ## Recommended first week at a new company
 

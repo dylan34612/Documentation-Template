@@ -1,0 +1,1 @@
+Drop documents here, then: python tools/ingest_document.py --dir inbox --recursive

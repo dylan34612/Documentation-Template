@@ -77,9 +77,13 @@ First Ask/abstractive run downloads a small in-browser model (~250MB once, cache
 | `tools/build_search_index.py` | Build hybrid or `--keyword-only` index |
 | `tools/normalize_footers.py` | Brand line + `.last-updated` markers |
 | `tools/install_git_hooks.py` | Point `core.hooksPath` at `.githooks/` |
-| `tools/ingest_meeting.py` | Transcript (VTT/SRT/JSON/text) → structured note in `Notes/` |
-| `tools/render_meetings.py` | Meeting notes → browsable `meetings/` archive |
-| `tools/corpus_context.py` | Cross-meeting context pack / decision ledger for doc writing |
+| `tools/setup.py` | One-command setup of a fresh clone (`.ps1` / `.sh` wrappers alongside) |
+| `tools/ingest_transcript.py` | Transcript (VTT/SRT/JSON/text) → structured note in `Notes/` |
+| `tools/ingest_document.py` | PDF / Word / PowerPoint / Excel / HTML / text → indexed note |
+| `tools/new_note.py` | Typed note, no transcript — journals, ideas, reading |
+| `tools/render_notes.py` | Notes → browsable `archive/` pages |
+| `tools/corpus_context.py` | Cross-corpus context pack / decision ledger for doc writing |
+| `tools/doc_freshness.py` | Pages the corpus has moved past, with refresh prompts |
 | `.githooks/pre-commit` | Rebuild + stage search index when HTML is committed |
 
 ## Conventions
@@ -89,18 +93,26 @@ First Ask/abstractive run downloads a small in-browser model (~250MB once, cache
 3. Prefer `--keyword-only` on laptops without ML deps; upgrade to full hybrid when ready
 4. Extend `SYNONYMS` / `ENTRY_POINTS` / `INTENT_PAGE_BOOSTS` in `build_search_index.py` for your org
 
-## Meeting pipeline
+## Notes pipeline
 
 ```powershell
-python tools/ingest_meeting.py export.vtt --domain orders --llm   # transcript → Notes/
-python tools/render_meetings.py                                   # Notes/ → meetings/
-python tools/corpus_context.py --query "cdc" -o pack.md           # corpus → agent context
-python tools/corpus_context.py --decisions                        # decision ledger
+python tools/setup.py --all                                        # fresh clone → working notebook
+
+python tools/ingest_transcript.py export.vtt --domain orders --llm # recording → Notes/
+python tools/ingest_document.py --dir inbox --recursive            # documents → Notes/
+python tools/new_note.py "Title" --type journal --open             # typed capture → Notes/
+python tools/render_notes.py                                       # Notes/ → archive/
+python tools/corpus_context.py --query "cdc" -o pack.md            # corpus → agent context
+python tools/corpus_context.py --decisions                         # decision ledger
+python tools/doc_freshness.py --emit-prompts refresh/              # stale pages + briefs
 ```
 
-Stdlib only — no extra dependencies. `--llm` talks to any OpenAI-compatible endpoint and
-defaults to Ollama at `http://localhost:11434/v1`. Full rationale and tool comparison:
-[`MEETING-PIPELINE.md`](MEETING-PIPELINE.md).
+Stdlib only, except document extractors (`pip install -r tools/requirements-ingest.txt` for
+PDF/Word/PowerPoint/Excel — text, markdown, HTML and CSV need nothing). `--llm` talks to any
+OpenAI-compatible endpoint and defaults to Ollama at `http://localhost:11434/v1`.
+
+Full rationale and tool comparison: [`NOTES-PIPELINE.md`](NOTES-PIPELINE.md).
+Obsidian and email: [`OBSIDIAN.md`](OBSIDIAN.md).
 
 ## Mermaid
 

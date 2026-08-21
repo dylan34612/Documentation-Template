@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble a context pack from the whole meeting corpus.
+"""Assemble a context pack from the whole note corpus.
 
 This is the piece no off-the-shelf notetaker gives you: notetakers summarize
 *one* meeting, but documentation is written from *many*. Point this at a topic
@@ -11,8 +11,9 @@ Usage:
   python tools/corpus_context.py --domain orders --since 2026-01-01
   python tools/corpus_context.py --decisions                    # decision ledger, all meetings
   python tools/corpus_context.py --query "schema drift" --include-transcripts -o pack.md
+  python tools/corpus_context.py --type journal --since 2026-01-01   # personal notes only
 
-Reads:  Notes/**/*.md with `type: meeting` front matter (+ linked transcripts)
+Reads:  Notes/**/*.md with a recognized `type:` in front matter (+ linked transcripts)
 Writes: markdown (default) or JSON, to stdout or --output
 """
 
@@ -26,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from render_meetings import parse_front_matter  # noqa: E402
+from render_notes import NOTE_TYPES, parse_front_matter  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NOTES_DIR = REPO_ROOT / "Notes"
@@ -84,6 +85,15 @@ def parse_bullets(markdown: str) -> list[str]:
     return out
 
 
+def _first_real(*candidates: str) -> str:
+    """Return the first section that is not an italic placeholder like _none yet_."""
+    for text in candidates:
+        stripped = (text or "").strip()
+        if stripped and not (stripped.startswith("_") and stripped.endswith("_")):
+            return stripped
+    return ""
+
+
 def load_corpus() -> list[dict[str, Any]]:
     meetings: list[dict[str, Any]] = []
     if not NOTES_DIR.exists():
@@ -91,10 +101,11 @@ def load_corpus() -> list[dict[str, Any]]:
     for path in sorted(NOTES_DIR.rglob("*.md")):
         text = path.read_text(encoding="utf-8", errors="replace")
         front, body = parse_front_matter(text)
-        if front.get("type") != "meeting":
+        note_type = str(front.get("type") or "")
+        if note_type not in NOTE_TYPES:
             continue
         transcript_path: Path | None = None
-        rel = str(front.get("transcript") or "")
+        rel = str(front.get("transcript") or front.get("text_file") or "")
         if rel:
             candidate = (path.parent / rel).resolve()
             if candidate.exists():
@@ -103,13 +114,14 @@ def load_corpus() -> list[dict[str, Any]]:
             {
                 "path": path,
                 "rel_path": path.relative_to(REPO_ROOT).as_posix(),
+                "note_type": note_type,
                 "date": str(front.get("date") or ""),
                 "title": str(front.get("title") or path.stem),
                 "domain": str(front.get("domain") or ""),
                 "tags": [str(t) for t in (front.get("tags") or [])],
                 "systems": [str(s) for s in (front.get("systems") or [])],
                 "attendees": [str(a) for a in (front.get("attendees") or [])],
-                "summary": section(body, "Summary"),
+                "summary": _first_real(section(body, "Summary"), section(body, "Excerpt")),
                 "decisions": parse_table(section(body, "Decisions")),
                 "actions": parse_table(section(body, "Action items")),
                 "questions": parse_bullets(section(body, "Open questions")),
@@ -184,7 +196,7 @@ def render_decision_ledger(meetings: list[dict[str, Any]]) -> str:
     lines = [
         "# Decision ledger",
         "",
-        "Every decision recorded across the meeting corpus, newest first.",
+        "Every decision recorded across the note corpus, newest first.",
         "",
         "| Date | Decision | Owner | Domain | Source |",
         "|---|---|---|---|---|",
@@ -202,7 +214,7 @@ def render_decision_ledger(meetings: list[dict[str, Any]]) -> str:
             )
     if not count:
         lines.append("| — | _no decisions recorded yet_ | — | — | — |")
-    lines += ["", f"_{count} decision(s) across {len(meetings)} meeting(s)._"]
+    lines += ["", f"_{count} decision(s) across {len(meetings)} note(s)._"]
     return "\n".join(lines)
 
 
@@ -217,7 +229,7 @@ def render_pack(
         "# Meeting context pack",
         "",
         f"**Query:** {query or '(everything)'}  ",
-        f"**Meetings included:** {len(meetings)} of {total_corpus} in corpus  ",
+        f"**Notes included:** {len(meetings)} of {total_corpus} in corpus  ",
         f"**Date range:** {meetings[-1]['date'] if meetings else '—'} → {meetings[0]['date'] if meetings else '—'}",
         "",
         "> Written for an agent: every claim below is attributable to the note path given.",
@@ -245,11 +257,11 @@ def render_pack(
     body += open_actions or ["_none recorded_"]
     body += ["", "## Open questions", ""]
     body += open_questions or ["_none recorded_"]
-    body += ["", "## Meetings", ""]
+    body += ["", "## Notes", ""]
 
     for meeting in meetings:
         body.append(f"### {meeting['date']} — {meeting['title']}")
-        meta = [f"`{meeting['rel_path']}`"]
+        meta = [f"`{meeting['rel_path']}`", f"type: {meeting['note_type']}"]
         if meeting["domain"]:
             meta.append(f"domain: {meeting['domain']}")
         if meeting["attendees"]:
@@ -272,6 +284,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--query", default="", help="Topic to retrieve (keyword scored across notes)")
     parser.add_argument("--domain", default="", help="Restrict to one domain slug")
+    parser.add_argument(
+        "--type", dest="note_type", default="", choices=("",) + NOTE_TYPES,
+        help="Restrict to one note type (e.g. meeting, journal, idea)",
+    )
     parser.add_argument("--since", default="", help="Only meetings on/after YYYY-MM-DD")
     parser.add_argument("--until", default="", help="Only meetings on/before YYYY-MM-DD")
     parser.add_argument("--limit", type=int, default=20, help="Max meetings in the pack (default 20)")
@@ -284,12 +300,14 @@ def main() -> int:
     corpus = load_corpus()
     total_corpus = len(corpus)
     if not corpus:
-        print("No meeting notes found in Notes/. Ingest one with tools/ingest_meeting.py.", file=sys.stderr)
+        print("No notes found in Notes/. Ingest one with tools/ingest_transcript.py.", file=sys.stderr)
         return 1
 
     selected = corpus
     if args.domain:
         selected = [m for m in selected if m["domain"] == args.domain]
+    if args.note_type:
+        selected = [m for m in selected if m["note_type"] == args.note_type]
     if args.since:
         selected = [m for m in selected if m["date"] >= args.since]
     if args.until:
@@ -303,7 +321,7 @@ def main() -> int:
     selected.sort(key=lambda m: m["date"], reverse=True)
 
     if not selected:
-        print("No meetings matched those filters.", file=sys.stderr)
+        print("No notes matched those filters.", file=sys.stderr)
         return 1
 
     if args.format == "json":
@@ -319,7 +337,7 @@ def main() -> int:
 
     if args.output:
         args.output.write_text(out, encoding="utf-8")
-        print(f"Wrote {args.output} ({len(selected)} meeting(s))", file=sys.stderr)
+        print(f"Wrote {args.output} ({len(selected)} note(s))", file=sys.stderr)
     else:
         print(out)
     return 0

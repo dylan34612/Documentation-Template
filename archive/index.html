@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="category" content="platform">
-  <title>Meetings — Enterprise Data Architecture</title>
+  <title>Archive — Enterprise Data Architecture</title>
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/css/search.css">
   <link rel="stylesheet" href="../assets/css/print.css">
@@ -12,7 +12,7 @@
   <script src="../assets/js/search.js" defer></script>
 </head>
 <body>
-<!-- generated-by: tools/render_meetings.py -->
+<!-- generated-by: tools/render_notes.py -->
 <!-- PLATFORM_NAV_START -->
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <nav class="platform-nav" aria-label="Platform">
@@ -38,7 +38,7 @@
       <li><a href="../deployment-lifecycle.html">Lifecycle</a></li>
       <li><a href="../entities.html">Entities</a></li>
       <li><a href="../status.html">Status</a></li>
-      <li><a href="../meetings/index.html">Meetings</a></li>
+      <li><a href="../archive/index.html">Archive</a></li>
       <li><a href="../sitemap.html">Sitemap</a></li>
       <li><a href="../examples/mermaid-gallery.html">Examples</a></li>
     </ul>
@@ -53,62 +53,70 @@
 
 <main id="main-content" class="container">
     <header>
-      <div class="breadcrumb"><a href="../index.html">Home</a> / Meetings</div>
-      <h1>Meetings</h1>
-      <p>1 ingested meeting — the raw material behind the documentation.</p>
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Archive</div>
+      <h1>Archive</h1>
+      <p>2 captured notes — the raw material behind the documentation.</p>
     </header>
 
     <div class="content">
       <div class="info-box">
-        <p>Every ingested meeting, newest first. These pages are <strong>generated</strong> from
-        markdown in <code>Notes/</code> by <code>tools/render_meetings.py</code> — edit the note,
-        not the page. This archive is the retrieval corpus; durable conclusions belong on the
-        platform and domain pages.</p>
+        <p>Every captured note, newest first — meetings, calls, journals, ideas, reading.
+        These pages are <strong>generated</strong> from markdown in <code>Notes/</code> by
+        <code>tools/render_notes.py</code> — edit the note, not the page. This archive is the
+        retrieval corpus; durable conclusions belong on the platform and domain pages.</p>
       </div>
 
       <h2>Filter</h2>
       <p>
-        <input type="search" id="meeting-filter" placeholder="Filter by title, tag or attendee…"
-               aria-label="Filter meetings" style="padding:.5rem;min-width:18rem;">
-        <select id="meeting-domain" aria-label="Filter by domain" style="padding:.5rem;">
+        <input type="search" id="note-filter" placeholder="Filter by title, tag or person…"
+               aria-label="Filter notes" style="padding:.5rem;min-width:18rem;">
+        <select id="note-type" aria-label="Filter by type" style="padding:.5rem;">
+          <option value="">All types</option><option value="document">document</option><option value="meeting">meeting</option>
+        </select>
+        <select id="note-domain" aria-label="Filter by domain" style="padding:.5rem;">
           <option value="">All domains</option><option value="example">example</option>
         </select>
       </p>
 
-      <h2>Meetings</h2>
-      <table id="meeting-table">
-        <thead><tr><th>Date</th><th>Title</th><th>Domain</th><th>Tags</th><th>Decisions</th><th>Actions</th></tr></thead>
+      <h2>Notes</h2>
+      <table id="note-table">
+        <thead><tr><th>Date</th><th>Title</th><th>Type</th><th>Domain</th><th>Tags</th><th>Decisions</th><th>Actions</th></tr></thead>
         <tbody>
-        <tr data-domain="example" data-search="example ingestion pattern decision ingestion, cdc, recon dylan priya sam"><td>2026-08-14</td><td><a href="2026/2026-08-14-example-ingestion-pattern-decision.html">Example ingestion pattern decision</a></td><td>example</td><td>ingestion, cdc, recon</td><td>1</td><td>2</td></tr>
+        <tr data-domain="example" data-type="document" data-search="orders api retention spec spec, retention  document"><td>2026-08-21</td><td><a href="2026/2026-08-21-orders-api-retention-spec.html">Orders API retention spec</a></td><td>document</td><td>example</td><td>spec, retention</td><td>0</td><td>0</td></tr>
+        <tr data-domain="example" data-type="meeting" data-search="example ingestion pattern decision ingestion, cdc, recon dylan priya sam meeting"><td>2026-08-14</td><td><a href="2026/2026-08-14-example-ingestion-pattern-decision.html">Example ingestion pattern decision</a></td><td>meeting</td><td>example</td><td>ingestion, cdc, recon</td><td>1</td><td>2</td></tr>
         </tbody>
       </table>
 
       <h2>Working the corpus</h2>
       <ul>
         <li><strong>Find one thing:</strong> Ctrl/⌘K site search covers these pages once the index is rebuilt.</li>
-        <li><strong>Ask across meetings:</strong> <code>python tools/corpus_context.py --query "cdc"</code> assembles a context pack.</li>
+        <li><strong>Ask across notes:</strong> <code>python tools/corpus_context.py --query "cdc"</code> assembles a context pack.</li>
         <li><strong>Promote to docs:</strong> see <code>prompts/14-corpus-to-docs.md</code>.</li>
       </ul>
 
 <script>
 (function () {
-  var box = document.getElementById('meeting-filter');
-  var domain = document.getElementById('meeting-domain');
+  var box = document.getElementById('note-filter');
+  var typeSel = document.getElementById('note-type');
+  var domainSel = document.getElementById('note-domain');
   var rows = Array.prototype.slice.call(
-    document.querySelectorAll('#meeting-table tbody tr')
+    document.querySelectorAll('#note-table tbody tr')
   );
   function apply() {
     var q = (box.value || '').toLowerCase().trim();
-    var d = domain.value;
+    var ty = typeSel.value;
+    var d = domainSel.value;
     rows.forEach(function (row) {
       var hitText = !q || (row.getAttribute('data-search') || '').indexOf(q) !== -1;
+      var hitType = !ty || row.getAttribute('data-type') === ty;
       var hitDomain = !d || row.getAttribute('data-domain') === d;
-      row.style.display = hitText && hitDomain ? '' : 'none';
+      row.style.display = hitText && hitType && hitDomain ? '' : 'none';
     });
   }
-  if (box && domain) {
+  if (box && typeSel && domainSel) {
     box.addEventListener('input', apply);
-    domain.addEventListener('change', apply);
+    typeSel.addEventListener('change', apply);
+    domainSel.addEventListener('change', apply);
   }
 })();
 </script>

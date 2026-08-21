@@ -28,3 +28,12 @@ Thumbs.db
 *.mp4
 *.mkv
 Notes/recordings/
+
+# Obsidian per-machine state (plugin data.json can hold credentials)
+Notes/.obsidian/workspace.json
+Notes/.obsidian/workspace-mobile.json
+Notes/.obsidian/plugins/*/data.json
+
+# Document drop-box: index the files, do not commit the originals
+inbox/*
+!inbox/.gitkeep
