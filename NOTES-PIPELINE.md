@@ -5,23 +5,32 @@ stays true*, without writing it all by hand.
 
 ## What this is aiming at
 
-Roughly what Microsoft Copilot / WorkIQ does inside the Microsoft graph: one index across
-everything you have, and documentation that keeps up. The differences are worth being clear
-about, in both directions.
+Roughly the shape of Microsoft's Work IQ + Copilot: one index across everything you have, and
+work products that come out finished rather than as drafts. Worth being accurate about where
+they differ, because if you already have M365 Copilot at work, some of this overlaps.
 
-| | Copilot / WorkIQ | This notebook |
+**What Microsoft actually ships:** Work IQ is the context layer that grounds agents in
+Microsoft 365 data — mail, Teams, SharePoint, Dataverse, Power BI — and reached GA as an API in
+June 2026, billed through consumption-based Copilot Credits. Copilot Cowork sits on top and
+executes a task end to end, returning a completed deliverable. So "it only answers questions"
+would be wrong: it produces work.
+
+| | Work IQ / Copilot | This notebook |
 |---|---|---|
-| Corpus | Your tenant: Outlook, Teams, SharePoint, OneDrive | Anything you put in `Notes/` and `inbox/` |
+| Corpus | Your tenant, crawled automatically, permission-aware | Anything you put in `Notes/` and `inbox/`, assembled deliberately |
 | Meeting capture | Automatic, inside Teams | Any local notetaker, or a manual transcript |
-| Index | Managed, permission-aware | Local files + `build_search_index.py` |
-| Answers questions | Yes | Yes (`corpus_context.py`, site search, or an Obsidian AI plugin) |
-| **Writes and maintains documentation** | No — it answers, you still write | **Yes — that is the point** |
-| Works outside one vendor | No | Yes; it is a folder of markdown |
-| Runs with no cloud | No | Yes, end to end, with a local model |
+| Reach | Only what lives in Microsoft 365 | Any file, any source, any employer |
+| Produces deliverables | Yes (Cowork) | Yes |
+| **Durable artifact** | A deliverable per request | **A versioned site that accumulates** |
+| Staleness | Not its job | `doc_freshness.py` names pages the corpus has passed |
+| Cost | Licence + Copilot Credits | Free; a local model if you want zero cloud |
+| Leaves the building | Yes, by design | Only if you choose a hosted model |
 
-The trade is real: you give up the automatic tenant-wide crawl and get a corpus you assemble
-deliberately. In exchange the output is *documentation*, not a chat window, and nothing leaves
-the machine unless you choose a hosted model.
+The real distinction is not "answers vs writes" — it is **per-request output vs an artifact that
+accumulates**. Copilot gives you a strong answer or deliverable each time you ask. This gives
+you documentation in git that gets *corrected* as the corpus grows, and tells you which pages
+have fallen behind. If you have Copilot at work, the sane split is to let it handle in-tenant
+Q&A and let this own the documentation that has to outlive any one vendor or job.
 
 ## The three jobs (only one is unsolved)
 
